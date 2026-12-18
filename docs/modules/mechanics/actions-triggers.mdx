@@ -200,6 +200,18 @@ Inside a [function](#functions), it can also return a value.
 |---|---|---|
 | `filter` | Filters which entities to remove. | [Filter](/docs/modules/mechanics/filters) |
 
+```xml
+<filters>
+    <all id="entities-at-spawns">
+        <region id="spawn-areas"/> <!-- specifically in the spawn areas -->
+        <entity>area effect cloud</entity> <!-- can any entity type -->
+    </all>
+</filters>
+<action id="delete-entities-at-spawns" scope="match">
+    <kill-entities filter="entities-at-spawns"/>
+</action>
+```
+
 ### Fill
 
 #### Sub-elements
@@ -243,6 +255,37 @@ Inside a [function](#functions), it can also return a value.
 | `structure` | The structure to paste. | [Structure ID](/docs/modules/blocks/structures) |
 | `update` | Placed blocks will update upon interaction, e.g., redstone, and invalid block placements such as floating ladders, "popping" off. *May impact performance for large fills.* | <span className="badge badge--primary">true/false</span> | true |
 
+```xml
+<actions>
+    <!-- Paste a predefined structure when a player is carrying a lava bucket -->
+    <trigger scope="player">
+        <filter>
+            <carrying ignore-metadata="true">
+                <item material="lava bucket"/>
+            </carrying>
+        </filter>
+        <action scope="player">
+            <message text="`f Carrying `6lava bucket`f."/>
+            <!-- You can use variables and math expressions to offset the structure relative to the player -->
+            <paste-structure x="x+3" y="y" z="z+3" structure="structy"/>
+        </action>
+    </trigger>
+</actions>
+<structures>
+    <!-- Make sure the structure exists before using it in an action -->
+    <structure id="structy" clear="false">
+        <region>
+            <cuboid min="72,15,75" size="3,3,5"/>
+        </region>
+    </structure>
+</structures>
+<variables>
+    <player-location id="x" component="x"/>
+    <player-location id="y" component="y"/>
+    <player-location id="z" component="z"/>
+</variables>
+```
+
 ### Pickup-Flag/Drop-Flag Attributes
 
 | Attribute | Description | Value |
@@ -265,6 +308,10 @@ Inside a [function](#functions), it can also return a value.
 |---|---|---|
 | `shop` | The individual shop to open. | [Shop ID](/docs/modules/gear/shops) |
 
+```xml
+<open-shop id="open-kit-upgrader" shop="kit-upgrade"/>
+```
+
 ### Replace-Item
 
 #### Sub-elements
@@ -283,6 +330,15 @@ Inside a [function](#functions), it can also return a value.
 | `keep-enchants` | Enchantments on the old item will be applied to the new item. | <span className="badge badge--primary">true/false</span> |
 | `ignore-metadata` | Ignore the metadata of the item when matching. | <span className="badge badge--primary">true/false</span> |
 | `amount` | Match for item stacks that have a certain amount of items in a range. | <span className="badge badge--primary">Range</span> |
+
+```xml
+<action id="boots-upgrade" scope="player">
+    <replace-item ignore-metadata="true">
+        <find material="iron boots"/>
+        <replace unbreakable="true" enchantment="feather_falling:2" material="iron boots"/>
+    </replace-item>
+</action>
+```
 
 ### Enchant-Item Attributes
 
@@ -356,12 +412,37 @@ Inside a [function](#functions), it can also return a value.
 | `price` | The amount of a currency needed to purchase. | <span className="badge badge--primary">Number</span> |
 | `currency` | The currency needed to purchase. | [Filter](/docs/modules/mechanics/filters) |
 
+```xml
+<action id="sample-payment" scope="player">
+    <take-payment>
+        <payment price="1">
+            <!-- Standard item attributes can be used here if you want to be more specific -->
+            <item material="gold ingot" name="`eGenuine Gold Ingot"/>
+        </payment>
+        <!-- Any types of actions can be used below -->
+        <success-action>
+            <message text="Thanks for the payment! Unfortunately, this was a scam."/>
+        </success-action>
+        <failure-action>
+            <message text="You're too broke to be worth scamming!"/>
+        </failure-action>
+    </take-payment>
+</action>
+```
+
 ### Team-Alias Attributes
 
 | Attribute | Description | Value |
 |---|---|---|
 | `team` | The team for the action to rename.<br />**Note:** This is required if the action's scope is `match`; otherwise, the team will be assumed. | [Team ID](/docs/modules/format/teams) |
 | `alias` | The new team's name. | <span className="badge badge--primary">String</span> |
+
+```xml
+<action id="rename-teams">
+    <team-alias team="blue-team" alias="Blueberries"/>
+    <team-alias team="red-team" alias="Apples"/>
+</action>
+```
 
 ### Velocity & Teleport Attributes
 
@@ -374,11 +455,44 @@ Inside a [function](#functions), it can also return a value.
 | `yaw` | The horizontal angle a user looks to. | <span className="badge badge--primary">Expression</span> |
 | `pitch` | The vertical angle a user looks to. | <span className="badge badge--primary">Expression</span> |
 
+```xml
+<actions>
+    <trigger scope="player">
+        <filter>
+            <carrying ignore-metadata="true">
+                <item material="lava bucket"/>
+            </carrying>
+        </filter>
+        <action scope="player">
+        <velocity x="0" y="1" z="0"/>
+        <teleport x="x" y="y+10" z="z"/>
+        </action>
+    </trigger>
+</actions>
+<variables>
+    <player-location id="x" component="x"/>
+    <player-location id="y" component="y"/>
+    <player-location id="z" component="z"/>
+</variables>
+```
+
 ### Weather Attributes
 
 | Attribute | Description | Value |
 |---|---|---|
 | `state` | The weather type to transition into. | `clear`, `rain`, `thunder` |
+
+```xml
+<action id="set-rain" scope="match" expose="true">
+    <weather state="rain"/>
+</action>
+<action id="set-thunder" scope="match" expose="true">
+    <weather state="thunder"/>
+</action>
+<action id="set-clear" scope="match" expose="true">
+    <weather state="clear"/>
+</action>
+```
 
 ## Trigger Element
 
